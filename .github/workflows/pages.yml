@@ -50,6 +50,13 @@ jobs:
           unzip -q -j /tmp/templates.tpz templates/web_nothreads_release.zip templates/version.txt -d "$dest"
           ls -la "$dest"
 
+      - name: Remove Terrain3D for the web build
+        # Web templates without "Extensions Support" refuse to start if any GDExtension
+        # is registered. The game falls back to its own mesh terrain when Terrain3D is absent.
+        run: |
+          rm -rf addons/terrain_3d
+          sed -i '/addons\/terrain_3d\/plugin.cfg/d' project.godot
+
       - name: Import project
         run: ~/godot/godot --headless --path . --import
 
@@ -60,6 +67,9 @@ jobs:
           ~/godot/godot --headless --path . --export-release "Web" build/web/index.html
           rm -f build/web/*.import
           test -s build/web/index.wasm && test -s build/web/index.pck
+          if strings build/web/index.pck | grep -q "extension_list.cfg"; then
+            echo "::error::GDExtension list found in the web pck; the web build would not start"; exit 1
+          fi
           ls -la build/web
 
       - name: Publish to gh-pages
