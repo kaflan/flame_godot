@@ -11,9 +11,15 @@ A snowy Christmas night around a raymarched 3D campfire, made in Godot 4.8 (GL C
 
 Controls: drag to orbit, wheel to zoom, M music on/off, F fullscreen.
 
-## Build the web version
+## Web build and deploy
+
+Every push to `main` runs `.github/workflows/pages.yml`: it downloads Godot 4.8 beta4,
+exports the **Web** preset (no-threads template, so GitHub Pages needs no special headers)
+and publishes `build/web` to the `gh-pages` branch. You can also start it by hand from the
+**Actions** tab (**Run workflow**).
+
+Local build:
 
 ```sh
 godot --headless --path . --export-release "Web" build/web/index.html
 ```
-The preset uses the no-threads template, so it runs on GitHub Pages without special headers.
